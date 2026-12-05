@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cardiología - Dr. Pozzer</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      color: #111;
+      background: #d71920;
+      position: relative;
+    }
+
+    .logo-superior {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      height: clamp(72px, 11vw, 118px);
+      width: auto;
+      background: #fff;
+      padding: 6px;
+      border-radius: 12px;
+      border: 2px solid #111;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      z-index: 10;
+    }
+
+    main {
+      width: min(100%, 760px);
+      text-align: center;
+      margin: 0 auto;
+    }
+
+    h1 {
+      display: inline-block;
+      margin: 0;
+      padding: 14px 22px;
+      color: #111;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      font-size: clamp(1.7rem, 5.5vw, 3.2rem);
+      text-shadow: 0 0 12px #fff;
+    }
+
+    .telefono {
+      margin: 12px 0 22px;
+      color: #00ff55;
+      font-size: clamp(1.7rem, 6.5vw, 2.9rem);
+      font-weight: 900;
+      text-shadow: 2px 2px 3px #111;
+    }
+
+    .servicios {
+      min-height: 80px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 22px;
+    }
+
+    .servicio {
+      display: none;
+      padding: 15px 22px;
+      border: 3px solid #111;
+      border-radius: 8px;
+      background: #fff;
+      font-size: clamp(1.2rem, 4vw, 1.75rem);
+      font-weight: 900;
+      animation: aparecer 0.35s ease-out;
+    }
+
+    .servicio.activo {
+      display: block;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    form {
+      width: min(100%, 430px);
+      margin: 0 auto;
+      padding: 22px;
+      border: 2px solid #111;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    label {
+      display: block;
+      margin: 0 0 7px;
+      text-align: left;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      margin: 0 0 16px;
+      padding: 13px;
+      border: 2px solid #555;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #111;
+      border-radius: 6px;
+      background: #00c853;
+      color: #111;
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #00e676;
+    }
+
+    .aviso {
+      min-height: 1.4em;
+      margin: 12px 0 0;
+      color: #b00020;
+      font-weight: bold;
+    }
+
+    @media (max-width: 960px) {
+      .logo-superior {
+        position: static;
+        align-self: flex-start;
+        margin-bottom: 16px;
+        height: 76px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <img src="LogoJPEG.jpg" alt="Logo Cardiología Dr. Pozzer" class="logo-superior">
+
+  <main>
+    <h1>CARDIOLOGÍA - DR POZZER</h1>
+    <div class="telefono">3772 568 698</div>
+
+    <section class="servicios" aria-live="polite" aria-label="Servicios">
+      <div class="servicio activo">Electrocardiograma</div>
+      <div class="servicio">Evaluación Cardiovascular</div>
+      <div class="servicio">Prueba de Esfuerzo</div>
+      <div class="servicio">Ecografía Cardíaca</div>
+      <div class="servicio">Ecocardiograma Fetal</div>
+      <div class="servicio">HOLTER y MAPA 24HS</div>
+      <div class="servicio">Estudios Cardiológicos</div>
+      <div class="servicio">Agendá un Turno!!</div>
+    </section>
+
+    <form id="formulario">
+      <label for="nombre">Nombre y Apellido</label>
+      <input
+        id="nombre"
+        name="nombre"
+        type="text"
+        autocomplete="name"
+        placeholder="Ej.: Pablo Lionel Pozzer"
+        required
+      >
+
+      <label for="celular">Celular con Código de área</label>
+      <input
+        id="celular"
+        name="celular"
+        type="tel"
+        inputmode="numeric"
+        autocomplete="tel"
+        placeholder="10 dígitos"
+        maxlength="10"
+        required
+      >
+
+      <button type="submit">CONECTAR</button>
+      <p class="aviso" id="aviso" role="alert"></p>
+    </form>
+  </main>
+
+  <script>
+    const URL_GOOGLE_SHEETS = "https://script.google.com/macros/s/AKfycbxLa52WkYYEySLInzpc7xc5rz6j6AY4u23SIFXiMY1tc2YI0cO6fH42lLD-0aKkxrm8/exec";
+
+    const servicios = document.querySelectorAll(".servicio");
+    let indice = 0;
+
+    setInterval(() => {
+      servicios[indice].classList.remove("activo");
+      indice = (indice + 1) % servicios.length;
+      servicios[indice].classList.add("activo");
+    }, 2200);
+
+    const formulario = document.getElementById("formulario");
+    const aviso = document.getElementById("aviso");
+    const boton = formulario.querySelector("button");
+
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      aviso.textContent = "";
+
+      const nombre = document.getElementById("nombre").value.trim();
+      const celular = document.getElementById("celular").value.replace(/\D/g, "");
+      const palabras = nombre.split(/\s+/).filter(Boolean);
+      const nombreValido =
+        palabras.length >= 2 &&
+        palabras.length <= 6 &&
+        palabras.every((palabra) => palabra.length >= 2);
+
+      if (!nombreValido) {
+        aviso.textContent =
+          "Ingrese entre 2 y 6 palabras (de al menos 2 letras cada una) para nombre y apellido.";
+        return;
+      }
+
+      if (!/^\d{10}$/.test(celular)) {
+        aviso.textContent =
+          "Ingrese un celular con código de área: debe tener exactamente 10 dígitos.";
+        return;
+      }
+
+      boton.disabled = true;
+      boton.textContent = "CONECTANDO...";
+
+      try {
+        await fetch(URL_GOOGLE_SHEETS, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            nombre: nombre,
+            celular: celular
+          })
+        });
+      } catch (error) {
+        console.error("No se pudo guardar en Sheets:", error);
+      } finally {
+        boton.disabled = false;
+        boton.textContent = "CONECTAR";
+      }
+
+      const mensaje = encodeURIComponent(
+        `Hola! Quiero agendar un turno. Mi nombre es ${nombre} y mi celular es ${celular}.`
+      );
+      const urlWhatsApp = `https://wa.me/5493772568698?text=${mensaje}`;
+
+      window.location.assign(urlWhatsApp);
+    });
+  </script>
+</body>
+</html>
